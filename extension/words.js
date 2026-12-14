@@ -328,13 +328,24 @@
               ((w === "jesus" || w === "christ") && reverent(words, i)) ||
               (w === "gay" && gayHappy(words, i)))
             break;
-          hits.push([i, i + 1, cat]);
+          hits.push([i - sonOf(words, i), i + 1, cat]);
           break;
         }
       }
       i += 1;
     }
     return withLeadIn(words, hits);
+  }
+
+  // "You son of a b****": "son of a" is muted with the swear after it (CleanView 1.18.194,
+  // cvcore.son_of). Only before a word being muted anyway, so "son of a preacher man" and
+  // "the Son of God" are left alone. How many words before words[i] are its "son of a".
+  function sonOf(words, i) {
+    if (!words[i].startsWith("bitch")) return 0;
+    if (i >= 3 && (words[i - 3] === "son" || words[i - 3] === "sons") && words[i - 2] === "of" &&
+        (words[i - 1] === "a" || words[i - 1] === "an")) return 3;
+    if (i >= 2 && words[i - 2] === "sons" && words[i - 1] === "of") return 2;
+    return 0;
   }
 
   function withLeadIn(words, hits) {

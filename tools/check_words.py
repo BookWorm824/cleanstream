@@ -64,6 +64,9 @@ SENTENCES = [
     "They call it the kung flu", "called me a bat eater", "Quiet, numbnut", "Well, Miss Smarty-Pants",
     "little Miss Know-It-All", "you know it all went wrong", "Miss Goody Two-Shoes",
     "Old Blabbermouth Tarbell", "a blabber mouth", "kung fu fighting",
+    # CleanView 1.18.194
+    "You son of a bitch", "those sons of bitches", "sons of a bitch", "son of a preacher man",
+    "the Son of God", "son of a gun", "son of an bitch!",
     # CleanView 1.18.139
     "Screw the government.", "Screw the Columbians", "screw the lid on", "screw the bulb back in",
     "screw the two pieces together",
