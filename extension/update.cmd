@@ -15,6 +15,8 @@ rem fake update, even from inside the GitHub account. tools\sign_release.mjs mak
 rem the secret half of the key never leaves the owner's PC (and her Google Drive).
 rem CS_UPDATE_ZIP (a local zip in place of the download) and CS_UPDATE_TEST (no desktop icon,
 rem no pause) are only for tools\test_update_seal.mjs; the seal is checked either way.
+rem The desktop icon opens update_window.ps1 (0.4.59): a window with CleanStream's logo that runs
+rem this file out of sight (CS_NO_PAUSE: no "press a key"). Run on its own it's the black window.
 rem After each update, helper\setup.ps1 sets up the listening helper where CleanView is installed
 rem (the owner, 2026-11-21: "make it easier now"); not in the tests.
 if /i not "%~1"=="--from-temp" (
@@ -77,7 +79,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "    $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Update CleanStream.lnk';" ^
   "    $had = Test-Path $lnk;" ^
   "    $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk);" ^
-  "    $s.TargetPath = Join-Path $ext 'update.cmd'; $s.WorkingDirectory = $ext;" ^
+  "    $win = Join-Path $ext 'update_window.ps1';" ^
+  "    if (Test-Path -LiteralPath $win) {" ^
+  "      $s.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe';" ^
+  "      $s.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + [char]34 + $win + [char]34;" ^
+  "      $s.WindowStyle = 7 }" ^
+  "    else { $s.TargetPath = Join-Path $ext 'update.cmd'; $s.Arguments = ''; $s.WindowStyle = 1 }" ^
+  "    $s.WorkingDirectory = $ext;" ^
   "    $s.IconLocation = (Join-Path $ext 'icons\cleanstream.ico') + ',0';" ^
   "    $s.Description = 'Gets the newest CleanStream'; $s.Save() }" ^
   "  Write-Host '';" ^
@@ -92,5 +100,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "  if ($why -ne $bad -and $why -ne $older) { Write-Host 'Check the internet connection and try again.' }" ^
   "} finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }"
 echo.
-if not defined CS_UPDATE_TEST pause
+if not defined CS_UPDATE_TEST if not defined CS_NO_PAUSE pause
 exit
