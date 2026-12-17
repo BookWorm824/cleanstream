@@ -8,13 +8,20 @@ saved: it all happens as you watch.
 
 Putting it in Chrome (one time)
 -------------------------------
-1. In Chrome, type   chrome://extensions   in the address bar and press Enter.
-2. Turn on "Developer mode" (the switch at the top right).
-3. Click "Load unpacked" and choose this folder:
+1. Right-click CleanStream.zip and choose "Extract All...". Make it extract
+   into your Downloads folder, so you get the folder  Downloads\CleanStream
+   (with this file, "Update CleanStream" and a folder called "extension").
+   Keep this folder: Chrome uses it from here, so don't move or delete it.
+2. Double-click "Update CleanStream" in that folder, so you have the newest
+   version. (Windows may say it protected your PC: click "More info", then
+   "Run anyway".) When it says "Done", press a key to close it.
+3. In Chrome, type   chrome://extensions   in the address bar and press Enter.
+4. Turn on "Developer mode" (the switch at the top right).
+5. Click "Load unpacked" and choose this folder:
        Downloads\CleanStream\extension
-4. Click the puzzle piece at the top right of Chrome, then the pin next to
+6. Click the puzzle piece at the top right of Chrome, then the pin next to
    CleanStream, so its green button stays in view.
-5. If YouTube was already open, reload that page.
+7. If YouTube was already open, reload that page.
 
 In Microsoft Edge it's the same, but type   edge://extensions   and the
 "Developer mode" switch is on the left.
@@ -25,12 +32,11 @@ That's normal for a test version; just close the message.
 
 Getting a new version
 ---------------------
-Double-click "Update CleanStream" in this folder. It gets the newest
+Double-click "Update CleanStream" on your desktop (the first update puts
+that icon there; the one in this folder does the same). It gets the newest
 CleanStream and puts it in the "extension" folder. Within a minute Chrome
-picks it up by itself; then press F5 on any YouTube page.
+picks it up by itself; then press F5 on the page you're watching.
 The CleanStream settings window says when a new version is ready.
-(The first time, Windows may say it protected your PC: click "More info",
-then "Run anyway".)
 
 
 Using it
