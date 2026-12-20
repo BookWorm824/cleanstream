@@ -56,6 +56,10 @@
     COON_WORDS = set(W.COON_WORDS), COON_INSULT_BEFORE = set(W.COON_INSULT_BEFORE),
     COON_REACH = W.COON_REACH, THANK_GOD_AND = set(W.THANK_GOD_AND),
     PANSY_FLOWERS = set(W.PANSY_FLOWERS), PANSY_INSULT_BEFORE = set(W.PANSY_INSULT_BEFORE);
+  // CleanView 1.18.203: "Screw Tim." (just "screw"); "Jackson's screwed", "How screwed am I?"
+  // (just "screwed"). Python's re.match, so anchored at the start.
+  const SCREW_DISMISS = new RegExp("^(?:" + W.SCREW_DISMISS + ")"),
+    SCREWED_NOT_BEFORE = set(W.SCREWED_NOT_BEFORE), SCREWED_AFTER = set(W.SCREWED_AFTER);
   const byLen = list => [...list].sort((a, b) => b.length - a.length);   // stable, as sorted()
   const DEITY = byLen(W.DEITY_PHRASES), RUDE_PH = byLen(W.RUDE_PHRASES), CRUDE = W.CRUDE_PHRASES;
   const SUCK_PH = byLen(W.SUCK_PHRASES || []);    // "sucks" for "is bad": mild (CleanView 1.18.163)
@@ -297,7 +301,11 @@
       if ((has("mild") || has("moderate")) && words[i] === "screw" && !screwNoun(words, i)) {
         ph = CRUDE.find(p => at(words, i, p) && rudeUse(p));
         if (ph) { take(ph.length, mildCat()); continue; }
+        if (SCREW_DISMISS.test(words.slice(i, i + 3).join(" "))) { take(1, mildCat()); continue; }
       }
+      if ((has("mild") || has("moderate")) && words[i] === "screwed" && i &&
+          (SCREWED_AFTER.has(words[i - 1]) || words[i - 1].endsWith("'s")) &&
+          (i + 1 >= n || !SCREWED_NOT_BEFORE.has(words[i + 1]))) { take(1, mildCat()); continue; }
       if ((has("mild") || has("moderate")) && bullSwear(words, i)) { take(1, mildCat()); continue; }
       if (has("minced") && squatSwear(words, i)) { take(1, "minced"); continue; }
       if (has("rude")) {

@@ -239,6 +239,47 @@
     if (w === "God," && newSentence(ws, k) && !last) return !GOD_PRAYER_NEXT.has(CS.norm(ws[k + 1].raw));
     return false;
   }
+  // ---------- cut-off swears and a lone "Shoot." (CleanView 1.18.204) ----------
+  // All three look at written captions only: auto-made ones have no dashes or full stops to go
+  // by. ws here has no empty words ("--" on its own), as CleanView's list hasn't.
+  const CUT_OFF = rx(W.CUT_OFF, false), CUT_OFF_GOD = rx(W.CUT_OFF_GOD, false),
+    SHOVED = new RegExp("^(?:" + W.SHOVED[0] + ")", W.SHOVED[1]), SHOOT_SAID = rx(W.SHOOT_SAID);
+  /** "Oh, my G--": the words k-2 to k are the oath (cleanview.cut_off_god). */
+  const cutOffGod = (ws, k) => k >= 2 && CUT_OFF_GOD.test(ws[k].raw) && ws[k - 1].w === "my" && ws[k - 2].w === "oh";
+  /** "Shoot. You know what? I got to go.": not the answer to a question, nor with guns, a ball
+   *  or a camera in the lines around it (cleanview.lone_shoot). */
+  function loneShoot(ws, cues, k) {
+    if (!/^shoot[.,]$/i.test(ws[k].raw.replace(/^["'“”‘’]+|["'“”‘’]+$/g, "")) || !newSentence(ws, k)) return false;
+    if (k && ["to", "don't", "ahead", "go"].includes(ws[k - 1].w)) return false;
+    if (k && ws[k - 1].raw.replace(/["'”’]+$/, "").endsWith("?")) return false;
+    const ci = ws[k].ci, around = cues.slice(Math.max(0, ci - 3), ci + 3).map(c => c.text).join(" ");
+    return (around.match(SHOOT_SAID) || []).length === 1;
+  }
+  /** What's left of swears cut off at the end of a caption, [[from, to), ...]: "You son of a" /
+   *  "Shame on you!", "Holy --", "Oh, f..." (cleanview.cut_off_swears). */
+  function cutOffSwears(ws, cues) {
+    const out = [];
+    ws.forEach((x, k) => {
+      const ci = x.ci;
+      if (k + 1 < ws.length && ws[k + 1].ci === ci) return;        // not the caption's last word
+      const text = cues[ci].text, next = cues[ci + 1], dash = CUT_OFF.test(text);
+      const nxt = next ? next.text.replace(/^[^\p{L}\p{N}_]+/u, "") : "";
+      const fresh = /[a-z]/.test(text) && !/^\p{Ll}/u.test(nxt);   // the next starts a new sentence
+      const w = j => (k - j >= 0 ? ws[k - j].w : null);
+      if (w(2) === "son" && w(1) === "of" && w(0) === "a") {
+        if (dash || fresh) out.push([k - 2, k + 1]);
+      } else if (w(0) === "holy" && w(1) !== "holy") {
+        const alone = k === 0 || ws[k - 1].ci !== ci, gap = next ? next.s - cues[ci].s : 9;
+        if (dash || (alone && fresh && gap > W.HOLY_ALONE)) out.push([k, k + 1]);
+      } else if ((w(0) === "f" || w(0) === "fu") && dash) {
+        out.push([k, k + 1]);
+      } else if (w(1) === "up" && ["your", "his", "her"].includes(w(0)) && dash) {
+        for (let j = k - 2; j >= Math.max(0, k - 5); j--)          // "shoving this up your --"
+          if (SHOVED.test(ws[j].w)) { out.push([j, k + 1]); break; }
+      }
+    });
+    return out;
+  }
   /** Words a written caption spells as a name mid-sentence anywhere ("Al", "Dern"). */
   function namesIn(cues) {
     const ws = flat(cues), out = new Set();
@@ -406,9 +447,10 @@
   function findInTrack(cues, ticks, mine, kind, mineOther = {}) {
     if (Array.isArray(mineOther)) mineOther = { es: mineOther };
     const cats = CS.catsFor(ticks), ws = flat(cues), names = kind === "written" ? namesIn(cues) : new Set();
-    const out = [], left = [];
+    const out = [], left = [], taken = [];   // (taken: the words already muted, as [from, to))
     const words = ws.map(x => x.w);
     const keep = (a, b, cat, why) => {
+      taken.push([a, b]);
       const span = ws.slice(a, b).filter(x => x.w || x.hidden || /\p{L}/u.test(x.raw));
       if (!span.length) return;
       // the word said just before (its start), so the early start of a mute can stop short of it
@@ -455,6 +497,21 @@
       ws.forEach((x, k) => {
         if (bareGod(ws, k) && !out.some(o => o.cue === x.ci && o.text.includes(x.raw))) keep(k, k + 1, "deity");
       });
+    }
+    if (kind === "written") {            // cut off before the swear's last word, and a lone "Shoot."
+      const said = [], at = [];            // without the empty words ("--" on its own)
+      ws.forEach((x, k) => { if (x.w || x.hidden) { said.push(x); at.push(k); } });
+      const more = [];
+      said.forEach((x, k) => {
+        if (cats.includes("deity") && cutOffGod(said, k)) more.push([k - 2, k + 1, "deity"]);
+        if (cats.includes("minced") && loneShoot(said, cues, k)) more.push([k, k + 1, "minced"]);
+      });
+      if (cats.includes("moderate")) more.push(...cutOffSwears(said, cues).map(([a, b]) => [a, b, "moderate"]));
+      for (const [a, b, cat] of more) {
+        const A = at[a], B = at[b - 1] + 1;
+        if (langs[ws[B - 1].ci] !== "en" || taken.some(([c, d]) => c < B && A < d)) continue;
+        keep(A, B, cat);
+      }
     }
     // the short lists that need no AI: just their words are muted (cleanview.list_words_only)
     // (same-sex words since CleanView 1.18.127: bi-curious, twink, shemale, under that tick)
@@ -637,5 +694,5 @@
     return out;
   }
   globalThis.CSCaptions = { matchHeard, calibrate, starIdx, linesLang, readJson3, readTTML, readVTT, readSubtitles, plan, ranges, findInTrack, soundsAlike, LABEL,
-    lineFinds };
+    lineFinds, flat, cutOffGod, loneShoot, cutOffSwears };
 })();

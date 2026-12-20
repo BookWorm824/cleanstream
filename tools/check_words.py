@@ -70,6 +70,22 @@ SENTENCES = [
     # CleanView 1.18.139
     "Screw the government.", "Screw the Columbians", "screw the lid on", "screw the bulb back in",
     "screw the two pieces together",
+    # CleanView 1.18.203
+    "He's hell-bent on it", "a hellbent cop", "this hellscape", "she'll tear me a new one",
+    "he ripped him a new one", "doesn't screw with your head", "screwing with his career",
+    "His skanky girlfriend", "What a putz", "like some perv", "It sounds very kinky",
+    "banana under my boob", "the boob tube", "Food porn", "the sexy cheerleader",
+    "Pimpin' if you gotta know", "any external genitalia", "a pimple", "a kink in the hose",
+    "Screw Tim.", "Screw five seconds. Now.", "screw school", "screw what anyone else thinks",
+    "screw it in", "screw each one in tight", "screw holes", "screw them together",
+    "Jackson's screwed", "How screwed am I?", "the lid's screwed on", "Jackson's screwed in",
+    # CleanView 1.18.204
+    "screw with the police", "she screwed a lot of people over", "Maybe your T.O. isn't screwed after all",
+    "he was s screwed", "The lid isn't screwed on.", "It wasn't screwed into the wall.",
+    "The feed goes fubar", "screw a lot of them in tight", "scare the bejesus out of him",
+    "his name will be Jesus.", "Fork me.", "fork you", "fork me over a sausage", "Mm. Shoot.", "mm shoot him",
+    "This guy don't have the balls.", "We don't have the balls in the truck", "he didn't have the ball",
+    "to take a leak", "a two-time felon",
 ]
 # (slurs, sexual and crude words since CleanView 1.18.150, the Swearing list sorted by type)
 GROUP_SETS = [["strong", "moderate", "slurs", "mild", "deity", "minced", "samesex", "rude",

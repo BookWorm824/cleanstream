@@ -43,6 +43,25 @@ test("a swear YouTube hid as [ __ ] is muted, only with swearing ticked", () => 
   assert.equal(both.mutes.length, 1);                        // not muted twice
 });
 
+// CleanView 1.18.204: what written captions leave of a cut-off swear, and a lone "Shoot."
+test("a swear cut off at a written caption's end is muted, with its box ticked", () => {
+  const mutes = (ticks, ...lines) => CC.plan({ written: CC.readJson3({ events: lines.map((t, i) => written(i * 2000, 1500, t)) }, false) }, ticks).mutes.map(m => m.text);
+  assert.deepEqual(mutes(kids, "You son of a", "Shame on you!"), ["son of a"]);
+  assert.deepEqual(mutes(kids, "Holy --", "Look at that."), ["Holy"]);
+  assert.deepEqual(mutes(kids, "in shoving this up your --", "Okay."), ["shoving this up your"]);
+  assert.deepEqual(mutes(kids, "He's the son of a", "preacher man."), []);
+  assert.deepEqual(mutes({ ...kids, swearing: false }, "Holy --", "Look at that."), []);
+  assert.deepEqual(mutes(kids, "Oh, my G-- All official!"), ["Oh, my G--"]);
+  assert.deepEqual(mutes({ ...kids, deity: false }, "Oh, my G-- All official!"), []);
+  assert.deepEqual(mutes(kids, "It smelled bad.", "Shoot. I got to go."), ["Shoot."]);
+  assert.deepEqual(mutes({ ...kids, minced: false }, "Shoot. I got to go."), []);
+  assert.deepEqual(mutes(kids, "Can I ask you something?", "Shoot."), []);
+  assert.deepEqual(mutes(kids, "Oh, shoot."), ["Oh, shoot."]);          // once, not twice
+  // auto-made captions have no dashes or full stops to go by: left alone
+  const auto = CC.readJson3({ events: [asr(0, ["you", "son", "of", "a"]), asr(4000, ["shoot"])] }, true);
+  assert.deepEqual(CC.plan({ auto }, kids).mutes, []);
+});
+
 test("only the ticked groups are muted (adults keep 'gosh')", () => {
   const cues = CC.readJson3({ events: [asr(0, ["oh", "gosh", "you", "idiot"])] }, true);
   assert.deepEqual(CC.plan({ auto: cues }, kids).mutes.map(m => m.text), ["gosh", "idiot"]);

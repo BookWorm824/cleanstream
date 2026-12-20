@@ -135,6 +135,14 @@ def build():
         "COON_REACH": cl.COON_REACH, "THANK_GOD_AND": sorted(cl.THANK_GOD_AND),
         # CleanView 1.18.172: the flower, not the slur (pansy_flower)
         "PANSY_FLOWERS": sorted(cl.PANSY_FLOWERS), "PANSY_INSULT_BEFORE": sorted(cl.PANSY_INSULT_BEFORE),
+        # CleanView 1.18.203: "Screw Tim." (just "screw"), "Jackson's screwed" (just "screwed")
+        "SCREW_DISMISS": cl.SCREW_DISMISS.pattern, "SCREWED_NOT_BEFORE": sorted(cl.SCREWED_NOT_BEFORE),
+        "SCREWED_AFTER": sorted(cl.SCREWED_AFTER),                             # 1.18.204: "isn't screwed"
+        # CleanView 1.18.204: what written captions leave of a swear cut off before its last word,
+        # "Oh, my G--", and a lone "Shoot." (cut_off_swears, cut_off_god, lone_shoot)
+        "CUT_OFF": js_regex(engine.CUT_OFF), "CUT_OFF_GOD": js_regex(engine.CUT_OFF_GOD),
+        "SHOVED": js_regex(engine.SHOVED), "SHOOT_SAID": js_regex(engine.SHOOT_SAID),
+        "HOLY_ALONE": engine.HOLY_ALONE,
         # CleanView 1.18.144 (CleanListen cfdc3db): "Darn her," exploded Davy (darn_oath)
         **{k: sorted(getattr(cl, k, ())) for k in ("SAID_VERBS", "DARN_NEW_SENTENCE", "DARN_CURSED")},
         # the short phrase lists that need no AI (cleanview.LINE_WORDS), and the rules around them
